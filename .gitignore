@@ -1,0 +1,20 @@
+# npm packages (reinstall anytime with `npm install`)
+node_modules/
+
+# secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Vite build output
+dist/
+
+# macOS junk
+.DS_Store
+
+# logs
+*.log
+
+
+# editor settings
+.vscode/

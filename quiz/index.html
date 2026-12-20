@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foundation Lab quiz</title>
+<meta name="claude:search" content="An interactive multiple-choice self-test for learning full-stack fundamentals: PostgreSQL and SQL, Node.js and Express request flow, Vue 3 state, debugging and secure coding. Pick a topic, answer questions one at a time and get an explanation for every option, with progress bars per topic. Claude can generate fresh questions on any topic you type. Works like a flashcard or quiz trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0d0f0e,#e9f3ee);--soft:light-dark(#4a524e,#a9bdb2);--em:#00a86b;--emk:light-dark(#00804f,#3fd49a);--pink:light-dark(#ffd6e0,#4a2430);--line:light-dark(#0d0f0e,#e9f3ee);--card:light-dark(#ffffff,#0a2118)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--em);color:#04140d}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px;font-weight:800}
+header p{margin:0;max-width:62ch;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:24px}
+.stats b{display:block;font-size:36px;line-height:1;font-weight:800}
+.stats span{font-size:14px}
+main .wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+aside h3,.lab{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--soft)}
+.topics{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+@media(max-width:820px){.topics{flex-direction:row;flex-wrap:wrap}}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:transparent;border-radius:10px;padding:10px 14px;min-height:44px;text-align:left}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--emk);outline-offset:2px}
+.topics button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.topics button small{opacity:.75;margin-left:6px}
+select,input{width:100%;min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.go{background:var(--em);border-color:var(--em);color:#04140d;font-weight:800;width:100%;text-align:center;margin-top:12px}
+.card{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(18px,3vw,32px);min-height:420px;display:flex;flex-direction:column}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:12px}
+.bar{height:8px;background:light-dark(#e6ece9,#163327);border-radius:4px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;background:var(--em)}
+.q{font-size:clamp(20px,2.4vw,26px);line-height:1.3;font-weight:600;margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%}
+.opt kbd{flex:none;width:28px;height:28px;border-radius:7px;border:2px solid currentColor;display:grid;place-items:center;font:600 14px/1 inherit}
+.opt:hover:not(:disabled){background:light-dark(#f0f7f3,#12301f)}
+.opt.right{background:var(--em);border-color:var(--em);color:#04140d}
+.opt.wrong{background:var(--pink);border-color:var(--pink)}
+.opt:disabled{cursor:default}
+.fb{margin-top:20px;padding:16px 18px;border-radius:12px;display:none}
+.fb.show{display:block}
+.fb.ok{background:light-dark(#d4f5e6,#0f3a27)}
+.fb.no{background:var(--pink)}
+.fb b{display:block;margin-bottom:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:20px}
+.row button{text-align:center}
+.next{background:var(--ink);color:var(--bg);font-weight:600}
+.hint{font-size:14px;color:var(--soft);margin-top:10px}
+.end{display:flex;flex-direction:column;gap:12px}
+.big{font-size:64px;font-weight:800;line-height:1}
+.prog{display:grid;gap:14px}
+.pr{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 64px;gap:12px;align-items:center}
+.pr .bar{margin:0;height:14px}
+.pr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.pr{grid-template-columns:minmax(0,1fr) 56px}.pr .bar{grid-column:1/-1;order:3}}
+.gen{background:var(--pink)}
+.gen .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px}
+@media(max-width:820px){.gen .wrap{grid-template-columns:minmax(0,1fr)}}
+.gen form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.gen form .full{grid-column:1/-1}
+.gen .go{margin:0}
+#gen-status{min-height:1.5em;font-size:15px}
+footer{font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Foundation Lab quiz</h1>
+  <p>Objective questions on SQL, HTTP, Vue, debugging and security for the Debug Vault build. Every answer comes with why it is right and why the others are wrong.</p>
+  <div class="stats">
+    <div><b id="s-answered">0</b><span>answers given</span></div>
+    <div><b id="s-acc">–</b><span>accuracy</span></div>
+    <div><b id="s-mastered">0</b><span id="s-mastered-l">questions mastered</span></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <aside>
+    <h3>Topic</h3>
+    <div class="topics" id="topics"></div>
+    <label class="lab" for="mode">Round</label>
+    <select id="mode">
+      <option value="mix">10 questions, unseen and missed first</option>
+      <option value="missed">Only questions I got wrong</option>
+      <option value="all">Every question in this topic</option>
+    </select>
+    <button class="go" id="start">Start round</button>
+    <p class="hint">Keys: 1–4 to answer, Enter for next.</p>
+  </aside>
+  <section class="card" id="card" aria-live="polite"></section>
+</div></main>
+
+<section class="band"><div class="wrap">
+  <h2>Mastery by topic</h2>
+  <p class="hint" style="margin:0 0 16px">A question counts as mastered when your latest answer to it was right.</p>
+  <div class="prog" id="prog"></div>
+</div></section>
+
+<section class="band gen"><div class="wrap">
+  <div>
+    <h2>Ask Claude for new questions</h2>
+    <p style="margin:0">Type any related topic, such as "Postgres indexes", "Express middleware order" or "Vue watchers". Claude writes fresh objective questions with explanations and they join the "Your generated" topic. Check anything surprising against the official docs.</p>
+  </div>
+  <form id="gen-form">
+    <div class="full"><label class="lab" for="gen-topic">Topic</label><input id="gen-topic" placeholder="e.g. SQL transactions and isolation" maxlength="120" autocomplete="off"></div>
+    <div><label class="lab" for="gen-count">How many</label><select id="gen-count"><option>3</option><option selected>5</option><option>10</option></select></div>
+    <div><label class="lab" for="gen-level">Level</label><select id="gen-level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+    <div class="full"><button class="go" id="gen-btn" type="submit">Generate and start</button></div>
+    <div class="full" id="gen-status" role="status"></div>
+  </form>
+</div></section>
+
+<footer class="band"><div class="wrap" id="save-note">Progress is saved in this browser.</div></footer>
+
+<script>
+{
+const TOPICS={db:'Database & SQL',be:'Backend & HTTP',fe:'Frontend & Vue',dbg:'Debugging',sec:'Security',gen:'Your generated'};
+const BANK=[
+{id:'db1',t:'db',q:'Why does Debug Vault use $1, $2 placeholders with pg instead of building SQL strings?',o:['The values are sent separately from the SQL text, so input can never change the query structure','Placeholders make every query run faster than plain SQL','Postgres rejects any query that has no placeholders','Placeholders escape HTML so stored text is safe to render'],a:0,w:'Parameterised queries send the SQL and the values separately, so a value like \'; DROP TABLE is only ever data. Speed is a side benefit at best, Postgres accepts plain SQL, and HTML escaping is a separate concern on output.'},
+{id:'db2',t:'db',q:'Entries can have many tags and tags belong to many entries. What models this?',o:['A tags array column on entries','A foreign key tag_id on entries','A join table entry_tags with two foreign keys','A foreign key entry_id on tags'],a:2,w:'Many-to-many needs a join table holding (entry_id, tag_id) pairs. A single foreign key on either side only allows one-to-many. An array column works but loses foreign-key integrity and makes joins and counts awkward.'},
+{id:'db3',t:'db',q:'entry_tags.entry_id has ON DELETE CASCADE. What happens when you delete an entry?',o:['The delete fails while the entry still has tags','Its rows in entry_tags are deleted automatically','The tags themselves are deleted from the tags table','entry_id is set to NULL in entry_tags'],a:1,w:'CASCADE deletes the referencing rows, here the links in entry_tags. The tags table is untouched because nothing cascades from entry_tags to tags. Failing is RESTRICT/NO ACTION behaviour; setting NULL is SET NULL.'},
+{id:'db4',t:'db',q:'What does a composite primary key on (entry_id, tag_id) in entry_tags prevent?',o:['An entry having more than one tag','A tag being used by more than one entry','Deleting an entry that has tags','The same tag being linked to the same entry twice'],a:3,w:'A primary key is unique, so the pair can appear only once. Many tags per entry and many entries per tag are still allowed, and delete behaviour is set by the foreign keys, not the primary key.'},
+{id:'db5',t:'db',q:'You list entries joined to their tags. Which join still returns entries that have no tags?',o:['INNER JOIN','LEFT JOIN from entries','CROSS JOIN','RIGHT JOIN from entries to tags'],a:1,w:'LEFT JOIN keeps every row from the left table and fills missing tag columns with NULL. INNER JOIN drops entries with no match, CROSS JOIN pairs every row with every row, and a RIGHT JOIN keeps the tags side instead.'},
+{id:'db6',t:'db',q:'Which index type does Postgres use for fast full-text search on a tsvector column?',o:['B-tree','Hash','GIN','No index is possible'],a:2,w:'GIN (generalised inverted index) maps each lexeme to the rows containing it, which is what @@ searches need. B-tree and hash indexes compare whole values, so they cannot find a word inside a document.'},
+{id:'db7',t:'db',q:'You insert an entry and then its tag links inside one transaction. The third tag insert fails. What is stored?',o:['Nothing: after ROLLBACK the entry and all its links are gone','The entry and the first two links','Only the entry','The entry and all links except the third'],a:0,w:'A transaction is atomic: either every statement commits or none does. Once a statement fails, Postgres aborts the transaction and ROLLBACK discards everything done inside it.'},
+{id:'db8',t:'db',q:'Why store created_at as timestamptz rather than timestamp?',o:['timestamptz uses half the storage','timestamptz records an absolute instant, converted to UTC internally and shown in the session time zone','timestamp cannot store seconds','timestamptz stores the original time zone name with each value'],a:1,w:'timestamptz normalises to UTC, so the same instant compares correctly wherever the server or client is. Both types take 8 bytes and both store fractional seconds. Neither stores the zone name; timestamptz just converts on input and output.'},
+{id:'db9',t:'db',q:'What does EXPLAIN ANALYZE do that plain EXPLAIN does not?',o:['It rewrites the query to be faster','It only estimates costs without touching data','It actually runs the query and reports real row counts and timings','It creates any missing indexes'],a:2,w:'EXPLAIN shows the planned strategy with estimates. EXPLAIN ANALYZE executes the query (so be careful with UPDATE or DELETE: wrap them in a transaction and roll back) and adds actual rows and time per step.'},
+{id:'db10',t:'db',q:'What does SELECT status, COUNT(*) FROM entries GROUP BY status return?',o:['One row per entry with its status','One row per distinct status with how many entries have it','A single row with the total count','An error, because COUNT needs a column name'],a:1,w:'GROUP BY collapses rows sharing a status into one group, and COUNT(*) counts rows in each group. COUNT(*) is valid and counts rows, including those with NULLs.'},
+{id:'db11',t:'db',q:'Why does LIMIT 20 OFFSET 100000 get slow on big tables?',o:['OFFSET disables all indexes','Postgres must still produce and throw away the first 100,000 rows','LIMIT forces a full table lock','OFFSET sorts the table twice'],a:1,w:'The database cannot jump to row 100,000; it generates and discards the skipped rows. Keyset pagination (WHERE (created_at, id) < (last values) ORDER BY ... LIMIT 20) seeks straight to the next page with an index.'},
+{id:'db12',t:'db',q:'A CHECK (status IN (\'open\',\'solved\',\'recurring\')) constraint is enforced where?',o:['Only by the Express validation layer','Only when using psql','By the database on every insert and update, whoever sends it','Only when the row is first created'],a:2,w:'Constraints live in the database, so every client (your API, psql, a script) is held to them on INSERT and UPDATE. App validation is still useful for friendly messages, but the database is the last line of defence.'},
+{id:'db13',t:'db',q:'Creating a tag that already exists violates a UNIQUE constraint. Which SQLSTATE code does pg report?',o:['23505','23503','42P01','40001'],a:0,w:'23505 is unique_violation; map it to HTTP 409. 23503 is foreign_key_violation, 42P01 is undefined_table and 40001 is serialization_failure.'},
+{id:'be1',t:'be',q:'In a raw node:http server, how does a POST request body arrive?',o:['As req.body, already parsed','As a stream of chunks you collect on data events, then parse on end','As a query string in req.url','Only after calling res.end()'],a:1,w:'The request is a readable stream. You gather Buffer chunks and parse once the end event fires. req.body only exists because middleware such as express.json() does this work for you.'},
+{id:'be2',t:'be',q:'req.body is undefined in your POST /entries handler. Which is the most likely cause?',o:['express.json() is registered after the route, or not at all','The client used HTTPS','Postgres is not running','The route path ends with a slash'],a:0,w:'Express runs middleware in registration order, so the body parser must come before routes that read req.body. Protocol, database state and trailing slashes do not affect body parsing.'},
+{id:'be3',t:'be',q:'How does Express recognise error-handling middleware?',o:['Its name ends with Error','It is registered with app.error()','It is declared with four parameters: (err, req, res, next)','It returns a status code'],a:2,w:'Express checks the function\'s arity. Four parameters marks it as an error handler, which only runs after next(err) or a thrown or rejected error. Register it after all routes.'},
+{id:'be4',t:'be',q:'Which response suits a successful POST /entries that created a row?',o:['200 OK with an empty body','201 Created with the new entry and a Location header','204 No Content','202 Accepted'],a:1,w:'201 tells the client something new exists, and Location points at it. 204 means success with no body, and 202 means the work was queued for later, which is not true here.'},
+{id:'be5',t:'be',q:'DELETE /entries/42 succeeds and returns no body. Which status fits best?',o:['200 OK','201 Created','204 No Content','404 Not Found'],a:2,w:'204 is success with intentionally no body. 200 is fine only if you send one. 404 is for when entry 42 never existed.'},
+{id:'be6',t:'be',q:'A POST body is missing the required title field. What should the API return?',o:['400 Bad Request with field-level details','401 Unauthorized','404 Not Found','500 Internal Server Error'],a:0,w:'The client sent invalid input, which is a 4xx: 400 (some APIs use 422). 401 is about authentication, 404 about a missing resource, and 500 says the server broke, which misleads both the client and your logs.'},
+{id:'be7',t:'be',q:'What is the difference between 401 and 403?',o:['They mean the same thing','401: not authenticated; 403: authenticated but not allowed','401: server error; 403: client error','401: resource missing; 403: resource moved'],a:1,w:'401 means "who are you?": no valid credentials. 403 means "I know who you are, and the answer is no." Both are client errors.'},
+{id:'be8',t:'be',q:'Why use a pg Pool instead of a new Client per request?',o:['A Client cannot run SELECT queries','Pools encrypt the connection','Opening connections is slow and Postgres caps them, so a pool reuses a few open ones','A Pool caches query results'],a:2,w:'Each new connection costs a TCP and auth handshake plus a server process, and max_connections is limited. A pool keeps some open and lends them out. It does not cache results or add encryption.'},
+{id:'be9',t:'be',q:'You call pool.connect() for a transaction but forget client.release() on the error path. What happens over time?',o:['Nothing; clients are released by garbage collection','The pool runs out of clients and later requests hang waiting for one','Postgres restarts','Queries run in the wrong order'],a:1,w:'A leaked client stays checked out forever. After a few failures every slot is taken and new queries wait until timeout. Release in a finally block.'},
+{id:'be10',t:'be',q:'PATCH /entries/42 versus PUT /entries/42: what is the usual difference?',o:['PATCH updates only the fields sent; PUT replaces the whole resource','PATCH creates and PUT deletes','PUT is only for files','There is no difference in REST'],a:0,w:'PUT sends the full representation, and missing fields are treated as removed. PATCH sends a partial change. That is why the spec uses PATCH for edits.'},
+{id:'be11',t:'be',q:'In Express 5, an async route handler throws an error. What happens?',o:['The Node process crashes immediately','The request hangs forever','The rejection is forwarded to your error-handling middleware','Express retries the handler'],a:2,w:'Express 5 catches rejected promises from handlers and calls next(err) for you. In Express 4 the same code produced an unhandled rejection, which is why people used wrappers.'},
+{id:'be12',t:'be',q:'Why should a 500 response not include err.stack?',o:['Stack traces are too long for JSON','It leaks file paths, library versions and logic to attackers; log it server-side instead','Browsers refuse responses with stack traces','Express forbids it'],a:1,w:'Internal details help attackers map your system. Send a generic message with a request ID, and log the stack where only you can read it.'},
+{id:'be13',t:'be',q:'Which HTTP method is NOT idempotent?',o:['GET','PUT','DELETE','POST'],a:3,w:'Idempotent means repeating the request leaves the same server state. Two identical POSTs create two entries. Repeating GET, PUT or DELETE leaves the state as after the first.'},
+{id:'be14',t:'be',q:'What does starting the server with node --env-file=.env do?',o:['Encrypts the .env file','Loads the variables from .env into process.env at startup','Commits .env to git','Validates that every variable is set'],a:1,w:'It is a built-in replacement for dotenv: it reads the file and fills process.env. It does not validate, encrypt or touch git, so check required variables yourself at startup.'},
+{id:'fe1',t:'fe',q:'In Vue 3 script code, how do you read the value of const count = ref(0)?',o:['count','count.value','count()','this.count'],a:1,w:'A ref is a wrapper object, and its value lives on .value in script. Templates unwrap it automatically, which is why {{ count }} works there. this is not used with the Composition API.'},
+{id:'fe2',t:'fe',q:'What is special about a computed() value?',o:['It runs on every render','It is cached and recomputed only when its reactive dependencies change','It can be assigned like a ref','It runs once at startup only'],a:1,w:'Computed tracks the reactive values it reads and caches the result until one of them changes. That makes it cheap to use in templates. A plain function call in a template would rerun on every render.'},
+{id:'fe3',t:'fe',q:'Why debounce the search input before calling the API?',o:['To avoid sending a request on every keystroke; wait until typing pauses','To make the browser cache responses','To prevent SQL injection','Because fetch cannot run twice'],a:0,w:'Typing "postgres" would fire 8 requests. Debouncing waits until typing stops for about 300 ms, then sends one. It does nothing for security or caching.'},
+{id:'fe4',t:'fe',q:'fetch(\'/api/entries/999\') gets a 404. What does the promise do?',o:['Rejects with a 404 error','Resolves with a Response whose ok is false','Resolves with null','Throws synchronously'],a:1,w:'fetch only rejects on network failure (no connection, CORS block, abort). HTTP errors resolve normally, so your API client must check response.ok or status and throw itself.'},
+{id:'fe5',t:'fe',q:'Why does the Vite dev proxy avoid CORS problems?',o:['It disables CORS in the browser','The browser only talks to the Vite origin; Vite forwards /api to Express server-to-server','It adds an API key to requests','It converts requests to WebSockets'],a:1,w:'CORS is a browser rule about cross-origin requests. With the proxy, the page and /api share one origin, and the hop to port 3000 happens between servers, where CORS does not apply.'},
+{id:'fe6',t:'fe',q:'Postman calls your API fine, but the Vue app gets a CORS error. Why?',o:['Postman uses a different HTTP version','CORS is enforced by browsers, not by servers or tools like Postman','Postman has admin rights on your machine','Vue blocks cross-origin requests itself'],a:1,w:'The server sends CORS headers, but it is the browser that refuses to hand the response to page scripts if they are missing. Postman and curl ignore CORS completely.'},
+{id:'fe7',t:'fe',q:'v-if versus v-show: what is the difference?',o:['v-if adds and removes the element from the DOM; v-show toggles CSS display','They are identical','v-show removes from the DOM; v-if hides with CSS','v-if only works on components'],a:0,w:'v-if creates and destroys the element and its children, which costs more to toggle but nothing when false. v-show always renders and flips display:none, which is cheaper for frequent toggling.'},
+{id:'fe8',t:'fe',q:'Why give each item in v-for a :key such as entry.id?',o:['For CSS styling','So Vue can track each item\'s identity when the list changes and reuse the right DOM','It is required for click events','To sort the list'],a:1,w:'Without stable keys Vue patches in place by position, which can mix up input state or animations when items are added, removed or reordered. The array index is a poor key for the same reason.'},
+{id:'fe9',t:'fe',q:'You type "pg" then "pool" quickly. The "pg" response arrives last and overwrites the results. What is this, and a fix?',o:['A memory leak; reload the page','A race condition; abort the old request with AbortController or ignore stale responses','A CORS error; add headers','A SQL bug; add an index'],a:1,w:'Responses can arrive out of order. Cancel the previous fetch with AbortController, or tag each request and only apply the latest. Debounce reduces the chance but does not remove it.'},
+{id:'fe10',t:'fe',q:'const { title } = reactive(entry). Then entry.title changes. Does title update?',o:['Yes, always','No: destructuring copies the plain value and loses reactivity; use toRefs','Only in templates','Only if title is a string'],a:1,w:'Destructuring reads the property once into a normal variable. toRefs(state) turns each property into a ref linked to the original, so destructuring keeps reactivity.'},
+{id:'fe11',t:'fe',q:'What does vite build produce compared with vite (dev)?',o:['Nothing different','Optimised static files in dist/ for deployment; dev serves source on demand with hot updates','A Node server','A Docker image'],a:1,w:'Dev transforms files on request and pushes hot module updates. Build bundles, minifies and hashes assets into dist/, which any static server can host.'},
+{id:'dbg1',t:'dbg',q:'What does node --inspect src/server.js give you?',o:['Verbose console logging','A debugger port you attach to from Chrome DevTools or your editor for breakpoints','Automatic restarts on file change','A performance report on exit'],a:1,w:'--inspect opens the V8 inspector protocol, so you can set breakpoints, step through code and inspect variables. Auto-restart is node --watch.'},
+{id:'dbg2',t:'dbg',q:'The server logs connect ECONNREFUSED 127.0.0.1:5432. What does it mean?',o:['The password is wrong','Nothing is listening on that host and port, so Postgres is down or on another port','The table does not exist','The query timed out'],a:1,w:'ECONNREFUSED is a TCP-level refusal: no process accepted the connection. A wrong password gives an authentication error, a missing table gives 42P01, and a slow query gives a timeout.'},
+{id:'dbg3',t:'dbg',q:'The frontend shows Unexpected token \'<\' ... is not valid JSON. Most likely cause?',o:['The JSON has a trailing comma','The response was HTML, such as an error page or index.html, not JSON','The server sent gzip','Vue cannot parse JSON'],a:1,w:'A body starting with < is HTML. Usually the URL hit the wrong server or route (often the Vite dev server serving index.html) or an HTML error page. Check the response body in the Network tab.'},
+{id:'dbg4',t:'dbg',q:'Which is an operational error rather than a programmer error?',o:['Calling undefined as a function','Reading a property of null due to a typo','The database being unreachable','Passing arguments in the wrong order'],a:2,w:'Operational errors are expected runtime failures (DB down, bad input, timeouts) that you handle and report. The others are bugs: fix the code rather than catching them quietly.'},
+{id:'dbg5',t:'dbg',q:'Why attach a request ID to every log line?',o:['To speed up logging','To group all lines from one request when many run at once','To authenticate users','It is required by Express'],a:1,w:'Concurrent requests interleave their logs. A shared ID lets you filter one request\'s story from start to error, and returning it in error responses links a user report to the logs.'},
+{id:'dbg6',t:'dbg',q:'On SIGTERM, what should a graceful shutdown do?',o:['process.exit(0) immediately','Stop accepting new connections, finish in-flight requests, close the pg pool, then exit','Restart the server','Delete temporary tables'],a:1,w:'Exiting instantly drops requests mid-flight and can leave connections dangling. server.close() stops new connections and waits for open ones, then pool.end() closes database connections cleanly.'},
+{id:'dbg7',t:'dbg',q:'In modern Node (15+), what happens by default with an unhandled promise rejection?',o:['It is silently ignored','A warning is printed and the process continues','The process crashes with a non-zero exit code','The promise is retried'],a:2,w:'Since Node 15 the default mode is throw, so an unhandled rejection terminates the process. That is why every async path needs a catch or an error handler.'},
+{id:'dbg8',t:'dbg',q:'The Network tab shows (failed) net::ERR_CONNECTION_REFUSED instead of a status code. What does it tell you?',o:['The server returned 500','The request never reached a running server','The JSON was invalid','The user lacks permission'],a:1,w:'No status code means no HTTP response at all: the server is down or the port is wrong. A 500 would show as a status, meaning the server was reached and failed.'},
+{id:'dbg9',t:'dbg',q:'Reading a long Node stack trace, where should you look first?',o:['The last line','The first frame that points into your own code, near the top','Any frame inside node_modules','The line count'],a:1,w:'The top frame is where the error was thrown. Often it is inside a library, so scan down to the first frame in your files: that is usually where your call passed something wrong.'},
+{id:'sec1',t:'sec',q:'Where should DATABASE_URL with its password live?',o:['Hardcoded in db.js','In .env that is git-ignored, read through process.env','In the Vue app so it can query directly','In README.md for convenience'],a:1,w:'Secrets stay out of source code and git. Anything shipped to the frontend is public, and docs get shared. Commit a .env.example with names only.'},
+{id:'sec2',t:'sec',q:'Which is the right choice for hashing user passwords?',o:['SHA-256','MD5','Argon2id (or bcrypt)','Base64'],a:2,w:'Password hashing must be slow and salted to resist brute force: Argon2id or bcrypt. SHA-256 is fast by design, MD5 is broken, and Base64 is encoding, not hashing.'},
+{id:'sec3',t:'sec',q:'Displaying an entry\'s fix text in Vue, which is safe against XSS by default?',o:['v-html="entry.fix"','{{ entry.fix }}','innerHTML in a mounted hook','document.write(entry.fix)'],a:1,w:'Mustache interpolation inserts text, so any <script> shows as characters. The other three parse the text as HTML and can run attacker script unless you sanitise it first.'},
+{id:'sec4',t:'sec',q:'The Vue form already validates input. Why validate again on the server?',o:['It is not needed','Anyone can bypass the UI and call the API directly with curl or Postman','Server validation is faster','Browsers turn off validation on mobile'],a:1,w:'Client validation is for user experience. The API is the trust boundary, and requests can come from any tool, so the server must reject bad input itself.'},
+{id:'sec5',t:'sec',q:'You committed a secret, then deleted it in the next commit. Is it safe now?',o:['Yes, it is gone','No: it is still in git history; rotate the secret and purge history if needed','Only if the repo is private','Yes, if you squash later'],a:1,w:'Every commit is kept, and anyone with the repo can check out the old one. Treat the secret as exposed: rotate it first, then clean history if needed.'}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let progress={},custom=[],st={topic:'all',mode:'mix',round:[],i:0,order:[],picked:null,right:0,done:false};
+let db=null,uid=null,saving=false,again=false;
+const LS='foundation-lab-quiz-v1';
+const all=()=>BANK.concat(custom);
+const byId=id=>all().find(x=>x.id===id);
+const pool=t=>all().filter(x=>t==='all'||x.t===t);
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');progress=d.p||{};custom=d.c||[]}catch(e){}}
+function persist(){
+  try{localStorage.setItem(LS,JSON.stringify({p:progress,c:custom}))}catch(e){}
+  if(!db||!uid)return;
+  if(saving){again=true;return}
+  saving=true;
+  db.doc('data/users/'+uid+'/quiz').set({p:progress,c:custom.slice(-200)}).catch(()=>{}).finally(()=>{saving=false;if(again){again=false;persist()}});
+}
+function stats(){
+  const vals=Object.values(progress),n=vals.reduce((s,v)=>s+v.n,0),r=vals.reduce((s,v)=>s+v.r,0);
+  $('s-answered').textContent=n;
+  $('s-acc').textContent=n?Math.round(100*r/n)+'%':'–';
+  const m=all().filter(q=>progress[q.id]?.last).length;
+  $('s-mastered').textContent=m+' / '+all().length;
+}
+function renderTopics(){
+  const keys=['all',...Object.keys(TOPICS).filter(k=>k!=='gen'||custom.length)];
+  $('topics').innerHTML=keys.map(k=>`<button data-t="${k}" aria-pressed="${st.topic===k}">${k==='all'?'All topics':TOPICS[k]}<small>${pool(k).length}</small></button>`).join('');
+}
+function renderProg(){
+  $('prog').innerHTML=Object.keys(TOPICS).filter(k=>k!=='gen'||custom.length).map(k=>{
+    const qs=pool(k),m=qs.filter(q=>progress[q.id]?.last).length,pct=qs.length?Math.round(100*m/qs.length):0;
+    return `<div class="pr"><span>${TOPICS[k]}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${m}/${qs.length}</span></div>`}).join('');
+}
+function refresh(){stats();renderTopics();renderProg();snap()}
+function start(ids){
+  let list;
+  if(ids)list=ids;
+  else{
+    const qs=pool(st.topic);
+    if(st.mode==='missed')list=shuffle(qs.filter(q=>progress[q.id]&&!progress[q.id].last)).map(q=>q.id);
+    else if(st.mode==='all')list=shuffle(qs).map(q=>q.id);
+    else{const unseen=shuffle(qs.filter(q=>!progress[q.id])),missed=shuffle(qs.filter(q=>progress[q.id]&&!progress[q.id].last)),rest=shuffle(qs.filter(q=>progress[q.id]?.last));list=unseen.concat(missed,rest).slice(0,10).map(q=>q.id)}
+  }
+  st.round=list;st.i=0;st.right=0;st.done=false;st.missed=[];newQ();
+}
+function newQ(){st.picked=null;const q=byId(st.round[st.i]);st.order=q?shuffle([0,1,2,3]):[];render()}
+function render(){
+  const c=$('card');
+  if(!st.round.length){
+    const msg=st.mode==='missed'?'No missed questions here yet. Answer some first, or pick another round type.':'Pick a topic and start a round. Each question explains every option after you answer.';
+    c.innerHTML=`<h2>Ready when you are</h2><p>${msg}</p><p class="hint">${all().length} questions across ${Object.keys(TOPICS).length-(custom.length?0:1)} topics.</p><div class="row"><button class="next" id="first">Start a 10-question round</button></div>`;
+    $('first').onclick=()=>start();snap();return;
+  }
+  if(st.done){
+    const n=st.round.length,pct=Math.round(100*st.right/n);
+    c.innerHTML=`<div class="end"><span class="lab">Round complete</span><span class="big">${st.right}/${n}</span><p>${pct>=80?'Strong round. Move on to the next step of the build.':pct>=50?'Getting there. Retry the misses before moving on.':'Worth another pass. Read each explanation, then retry the misses.'}</p></div><div class="row">${st.missed.length?'<button class="next" id="retry">Retry the '+st.missed.length+' I missed</button>':''}<button id="again">New round</button></div>`;
+    if(st.missed.length)$('retry').onclick=()=>start(shuffle(st.missed));
+    $('again').onclick=()=>start();snap();return;
+  }
+  const q=byId(st.round[st.i]);
+  if(!q){st.i++;if(st.i>=st.round.length)st.done=true;return render()}
+  const p=st.picked,ans=p!==null;
+  c.innerHTML=`<div class="meta"><span>${esc(TOPICS[q.t]||'Question')}</span><span>Question ${st.i+1} of ${st.round.length} · ${st.right} right</span></div>
+  <div class="bar"><i style="width:${100*(st.i+(ans?1:0))/st.round.length}%"></i></div>
+  <p class="q">${esc(q.q)}</p>
+  <div class="opts">${st.order.map((oi,k)=>{const cls=ans?(oi===q.a?'right':oi===p?'wrong':''):'';return `<button class="opt ${cls}" data-o="${oi}" ${ans?'disabled':''}><kbd>${k+1}</kbd><span>${esc(q.o[oi])}</span></button>`}).join('')}</div>
+  <div class="fb ${ans?(p===q.a?'ok':'no'):''} ${ans?'show':''}">${ans?`<b>${p===q.a?'Correct.':'Not quite. The answer is: '+esc(q.o[q.a])}</b>${esc(q.w)}`:''}</div>
+  <div class="row">${ans?`<button class="next" id="next">${st.i+1<st.round.length?'Next question':'See results'}</button>`:''}<button id="quit">End round</button></div>`;
+  if(ans)$('next').focus();
+  $('quit').onclick=()=>{st.done=true;st.round=st.round.slice(0,st.i+(ans?1:0));if(!st.round.length){st.round=[]}render()};
+  if(ans)$('next').onclick=next;
+  snap();
+}
+function pick(oi){
+  if(st.picked!==null||st.done||!st.round.length)return;
+  const q=byId(st.round[st.i]);if(!q)return;
+  st.picked=oi;const ok=oi===q.a;
+  if(ok)st.right++;else st.missed.push(q.id);
+  const r=progress[q.id]||{n:0,r:0};r.n++;if(ok)r.r++;r.last=ok;progress[q.id]=r;
+  persist();refresh();render();
+}
+function next(){st.i++;if(st.i>=st.round.length){st.done=true;render()}else newQ()}
+$('card').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)pick(+b.dataset.o)});
+$('topics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.topic=b.dataset.t;renderTopics();snap()});
+$('mode').addEventListener('change',e=>{st.mode=e.target.value;snap()});
+$('start').addEventListener('click',()=>start());
+document.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(st.picked===null&&/^[1-4]$/.test(e.key)&&st.round.length&&!st.done){const oi=st.order[+e.key-1];if(oi!==undefined)pick(oi)}
+  else if(e.key==='Enter'&&st.picked!==null&&!st.done&&e.target.id!=='next'){e.preventDefault();next()}
+});
+function snap(){window.claude?.hot?.snapshot?.(()=>({st}))}
+function valid(x){return x&&typeof x.q==='string'&&Array.isArray(x.o)&&x.o.length===4&&x.o.every(s=>typeof s==='string')&&Number.isInteger(x.a)&&x.a>=0&&x.a<4&&typeof x.w==='string'}
+let sample=null;
+$('gen-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const topic=$('gen-topic').value.trim(),n=+$('gen-count').value,lvl=$('gen-level').value,s=$('gen-status');
+  if(!topic){s.textContent='Type a topic first.';$('gen-topic').focus();return}
+  if(!sample){s.textContent='Asking Claude is not available in this view.';return}
+  const btn=$('gen-btn');btn.disabled=true;s.textContent='Claude is writing '+n+' questions…';
+  const prompt=`Write ${n} multiple-choice quiz questions for a learner at ${lvl} level.
+Topic: ${topic}
+Context: the learner is building a small full-stack app with Node.js LTS (plain JavaScript, ES modules), Express 5, PostgreSQL with the pg driver and raw parameterised SQL (no ORM), and Vue 3 (Composition API) with Vite. Keep questions relevant to full-stack web development fundamentals; if the topic is unrelated, interpret it in that context.
+Rules: each question has exactly 4 options and exactly one correct answer. Distractors must be plausible misconceptions, not jokes. Test understanding of how things work, not trivia. Facts must be accurate for current versions. Vary which option index is correct.
+Return only a JSON array, each item: {"q": question text, "o": [4 option strings], "a": index 0-3 of the correct option, "w": explanation under 70 words saying why the correct option is right and why the others are wrong}.`;
+  try{
+    const out=await sample.json(prompt,{modelTier:'default'});
+    const arr=(Array.isArray(out)?out:out?.questions||[]).filter(valid).slice(0,n);
+    if(!arr.length)throw{message:'No usable questions came back.'};
+    const stamp=Date.now();
+    const made=arr.map((x,k)=>({id:'c'+stamp+'_'+k,t:'gen',q:x.q.slice(0,500),o:x.o.map(o=>o.slice(0,300)),a:x.a,w:x.w.slice(0,800),src:topic.slice(0,120)}));
+    custom=custom.concat(made).slice(-200);persist();
+    s.textContent=made.length+' new questions on "'+topic+'" added. Starting the round.';
+    st.topic='gen';refresh();start(made.map(x=>x.id));
+    $('card').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  }catch(err){
+    s.textContent=err?.code==='not_granted'?'Permission to ask Claude was not given.':err?.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Could not generate questions: '+(err?.message||'unknown error');
+  }finally{btn.disabled=false}
+});
+function boot(d){
+  loadLocal();
+  if(d&&d.st&&Array.isArray(d.st.round))st=Object.assign(st,d.st);
+  $('mode').value=st.mode;refresh();render();
+  (async()=>{
+    try{
+      const [dbx,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+      const id=await u?.id?.();
+      if(dbx&&id){
+        const timer=new Promise(r=>setTimeout(()=>r(null),10000));
+        const snapDoc=await Promise.race([dbx.doc('data/users/'+id+'/quiz').get(),timer]);
+        db=dbx;uid=id;
+        if(snapDoc&&snapDoc.exists){const v=snapDoc.data();
+          const merged=Object.assign({},v.p||{});for(const k in progress){if(!merged[k]||progress[k].n>merged[k].n)merged[k]=progress[k]}
+          progress=merged;const ids=new Set((v.c||[]).map(x=>x.id));custom=(v.c||[]).concat(custom.filter(x=>!ids.has(x.id)));
+        }
+        if(snapDoc)$('save-note').textContent='Progress and generated questions are saved to your account, privately.';
+        refresh();render();
+      }
+    }catch(e){}
+  })();
+  (async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){}
+    if(!sample){$('gen-status').textContent='Asking Claude is not available in this view; the built-in questions still work.';$('gen-btn').disabled=true}})();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
