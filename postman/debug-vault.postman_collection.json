@@ -1,0 +1,280 @@
+{
+  "info": {
+    "name": "Debug Vault API",
+    "description": "Contract tests for the Debug Vault API. Creates one entry and deletes it again.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ok', () => pm.response.to.have.status(200));",
+              "pm.test('database up', () => pm.expect(pm.response.json().database).to.eql('up'));",
+              "pm.test('nosniff header', () => pm.response.to.have.header('X-Content-Type-Options', 'nosniff'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "List entries",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('data + meta shape', () => {",
+              "  pm.expect(body.data).to.be.an('array');",
+              "  pm.expect(body.meta).to.include.keys('total', 'page', 'limit', 'pages');",
+              "  pm.expect(body.meta.limit).to.eql(5);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/entries?limit=5"
+      }
+    },
+    {
+      "name": "List with bad params",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));",
+              "pm.test('error shape', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/entries?status=closed"
+      }
+    },
+    {
+      "name": "Create entry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.test('Location header', () => pm.response.to.have.header('Location'));",
+              "const entry = pm.response.json().data;",
+              "pm.test('tags normalised', () => pm.expect(entry.tags).to.eql(['node', 'postman']));",
+              "pm.collectionVariables.set('entryId', entry.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman test entry\",\n  \"error_message\": \"Created by the Postman collection\",\n  \"tags\": [\n    \"Postman\",\n    \"node\"\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Create invalid entry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));",
+              "pm.test('lists each bad field', () => {",
+              "  const fields = pm.response.json().error.details.map((d) => d.field);",
+              "  pm.expect(fields).to.include.members(['title', 'error_message', 'role']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"role\": \"admin\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get entry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('right entry', () => pm.expect(pm.response.json().data.title).to.eql('Postman test entry'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/entries/{{entryId}}"
+      }
+    },
+    {
+      "name": "Update entry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('status changed', () => pm.expect(pm.response.json().data.status).to.eql('solved'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/entries/{{entryId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"solved\",\n  \"fix\": \"Verified with Postman\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Delete entry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/entries/{{entryId}}"
+      }
+    },
+    {
+      "name": "Get deleted entry",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.response.to.have.status(404));",
+              "pm.test('NOT_FOUND code', () => pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/entries/{{entryId}}"
+      }
+    },
+    {
+      "name": "Tags",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('name + entry_count', () => pm.expect(pm.response.json().data[0]).to.have.keys('name', 'entry_count'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tags"
+      }
+    },
+    {
+      "name": "Stats",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('totals add up', () => {",
+              "  const s = pm.response.json().data;",
+              "  pm.expect(s.total).to.eql(s.by_status.open + s.by_status.solved + s.by_status.recurring);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/stats"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "entryId",
+      "value": ""
+    }
+  ]
+}

@@ -18,3 +18,5 @@ dist/
 
 # editor settings
 .vscode/
+# generated PDF exports (source lives in the online doc)
+docs/*.pdf
